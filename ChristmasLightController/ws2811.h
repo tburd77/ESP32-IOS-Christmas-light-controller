@@ -12,7 +12,8 @@ extern CRGB leds1[NUM_LEDS_1];
 extern CRGB leds2[NUM_LEDS_2];
 
 
-extern String objects[9];
+#define NUM_EFFECTS 18
+extern String objects[NUM_EFFECTS];
 
 extern uint8_t lightShow0;
 extern uint8_t lightShow1;
@@ -29,10 +30,21 @@ void chase(uint8_t channel, uint8_t r, uint8_t g, uint8_t b);
 void larsonScanner(uint8_t channel, uint8_t r, uint8_t g, uint8_t b);
 void paletteCrossfade(uint8_t channel);
 void fire2012(uint8_t channel);
-void sparkle(uint8_t channel);
-void twinkle(uint8_t channel);
+void sparkle(uint8_t channel, uint8_t r, uint8_t g, uint8_t b);
+void twinkle(uint8_t channel, uint8_t r, uint8_t g, uint8_t b);
 void fadeStep(uint8_t channel);
 void initLedTimers();
 void randomColor(uint8_t channel);
+
+// ---- New effects ----
+void candyCane(uint8_t channel);
+void xmasTwinkle(uint8_t channel);
+void redGreen(uint8_t channel);
+void breathe(uint8_t channel, uint8_t r, uint8_t g, uint8_t b);
+void colorWipe(uint8_t channel);
+void theaterChase(uint8_t channel, uint8_t r, uint8_t g, uint8_t b);
+void snowfall(uint8_t channel, uint8_t r, uint8_t g, uint8_t b);
+void confetti(uint8_t channel);
+void swapColors(uint8_t channel, uint8_t r, uint8_t g, uint8_t b);
 
 

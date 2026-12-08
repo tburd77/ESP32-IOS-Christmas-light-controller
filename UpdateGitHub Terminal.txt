@@ -1,0 +1,5 @@
+cd ~/Desktop/"ChristmasCity and Lights_Controller"/ESP32-IOS-Christmas-light-controller
+git status
+git add -A
+git commit -m "Add 9 effects (incl. Swap), live RGB color, bug fixes"
+git push

@@ -221,18 +221,33 @@ void parseCommand(const String& cmd) {
             rgbColor1 = CRGB(r, g, b);
         }
       }else {
+          // "<Effect>" or "<Effect> r g b" (color for Chase, LarsonScanner, Sparkle, Twinkle)
+          String name = mutableCmd;
+          int sp = mutableCmd.indexOf(' ');
+          if (sp != -1) {
+            name = mutableCmd.substring(0, sp);
+            int r, g, b;
+            if (sscanf(mutableCmd.c_str() + sp + 1, "%d %d %d", &r, &g, &b) == 3) {
+              CRGB c = CRGB(constrain(r, 0, 255), constrain(g, 0, 255), constrain(b, 0, 255));
+              if (channel == 0) {
+                rgbColor0 = c;
+              } else {
+                rgbColor1 = c;
+              }
+            }
+          }
           if (channel == 0) {
-             lightShow0 =  indexOf(mutableCmd);
+             lightShow0 =  indexOf(name);
           }else {
-             lightShow1 =  indexOf(mutableCmd);
+             lightShow1 =  indexOf(name);
           }
 
       }
 
-      if (lightShow0 >= 0 && lightShow0 < 10) {
+      if (lightShow0 < NUM_OBJECTS) {
           objects[lightShow0].toCharArray(slotA.showName, sizeof(slotA.showName));
       }
-      if (lightShow1 >= 0 && lightShow1 < 10) {
+      if (lightShow1 < NUM_OBJECTS) {
           objects[lightShow1].toCharArray(slotB.showName, sizeof(slotB.showName));
       }
       slotA.color = rgbColor0;
