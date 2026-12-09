@@ -11,6 +11,7 @@ void bleInit();
 void bleSend(const uint8_t* data, size_t len);
 bool bleIsConnected();
 void parseCommand(const String& cmd);
+void bleSaveIfIdle();
 
 
 

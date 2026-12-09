@@ -14,6 +14,12 @@ const int NUM_OBJECTS = sizeof(objects) / sizeof(objects[0]);
 StoredData slotA;
 StoredData slotB;
 
+// Settings are saved to flash 1 s after the last command, not on every
+// command (dragging a slider sends several commands a second).
+static volatile bool savePending = false;
+static volatile uint32_t lastCommandMs = 0;
+const uint32_t SAVE_DELAY_MS = 1000;
+
 int indexOf(const String& target) {
     for (int i = 0; i < NUM_OBJECTS; i++) {
         if (objects[i] == target) {
@@ -21,6 +27,19 @@ int indexOf(const String& target) {
         }
     }
     return -1;
+}
+
+/* Current effect and color of both channels, sent to the app when it
+   connects: "STATE 0 <effect> r g b;1 <effect> r g b"
+   (an unknown effect is reported as Rainbow, which is what loop() runs) */
+String stateMessage() {
+  String name0 = (lightShow0 < NUM_OBJECTS) ? objects[lightShow0] : String("Rainbow");
+  String name1 = (lightShow1 < NUM_OBJECTS) ? objects[lightShow1] : String("Rainbow");
+  char buf[96];
+  snprintf(buf, sizeof(buf), "STATE 0 %s %d %d %d;1 %s %d %d %d",
+           name0.c_str(), rgbColor0.r, rgbColor0.g, rgbColor0.b,
+           name1.c_str(), rgbColor1.r, rgbColor1.g, rgbColor1.b);
+  return String(buf);
 }
     
 /* ===============================
@@ -46,16 +65,19 @@ class RxCallbacks : public BLECharacteristicCallbacks {
       Serial.print("Received: ");
       Serial.println(value.c_str());
 
-      if (value.isEmpty()) return;
-
     String cmd = String(value.c_str());
     cmd.trim();    
-    if (value.c_str() != "Hello ESP32 From IOS") {
-      parseCommand(cmd);
-    }
 
-    String reply = "Hello IOS from ESP32";
-      //txCharacteristic->setValue(value);
+    String reply;
+    if (cmd == "Hello ESP32 from IOS") {
+      // The app just connected: tell it what each channel is showing
+      reply = stateMessage();
+    } else {
+      parseCommand(cmd);
+      reply = "Hello IOS from ESP32";
+    }
+      Serial.print("Reply: ");
+      Serial.println(reply);
       txCharacteristic->setValue(reply);
       txCharacteristic->notify();
     }
@@ -137,14 +159,18 @@ advertising->start();
     slotB = defaultsB;
   }
 
-  lightShow0 =  indexOf(slotA.showName);
-  lightShow1 =  indexOf(slotB.showName);
+  // A saved name that isn't in the effects list falls back to Rainbow (1)
+  int saved0 = indexOf(slotA.showName);
+  int saved1 = indexOf(slotB.showName);
+  lightShow0 = (saved0 >= 0) ? saved0 : 1;
+  lightShow1 = (saved1 >= 0) ? saved1 : 1;
 
   rgbColor0 = slotA.color;
   rgbColor1 = slotB.color;
 
   //not used
   objects[lightShow0].toCharArray(slotA.showName, sizeof(slotA.showName));
+  objects[lightShow1].toCharArray(slotB.showName, sizeof(slotB.showName));
   String fromStr = "No Data";
   fromStr.toCharArray(slotA.str2, sizeof(slotA.str2));
   fromStr.toCharArray(slotB.str2, sizeof(slotB.str2));
@@ -209,16 +235,16 @@ void parseCommand(const String& cmd) {
           g = constrain(g, 0, 255);
           b = constrain(b, 0, 255);
           Serial.println("command is a rgb");
-        } else {
-          Serial.println("Parse error");
-        }
 
-        if (channel == 0) {
-            lightShow0 = 0;
-            rgbColor0 = CRGB(r, g, b);
-        }else {
-            lightShow1 = 0;
-            rgbColor1 = CRGB(r, g, b);
+          if (channel == 0) {
+              lightShow0 = 0;
+              rgbColor0 = CRGB(r, g, b);
+          }else {
+              lightShow1 = 0;
+              rgbColor1 = CRGB(r, g, b);
+          }
+        } else {
+          Serial.println("Parse error");   // keep the current effect and color
         }
       }else {
           // "<Effect>" or "<Effect> r g b" (color for Chase, LarsonScanner, Sparkle, Twinkle)
@@ -253,11 +279,22 @@ void parseCommand(const String& cmd) {
       slotA.color = rgbColor0;
       slotB.color = rgbColor1;
  
-       saveStoredData(slotA, slotB);
+      // save later, from loop(), once the commands stop (see bleSaveIfIdle)
+      lastCommandMs = millis();
+      savePending = true;
     }
 
     Serial.println("lightShow0 = ");
         Serial.println(lightShow0);
         Serial.println("lightShow1 = ");
         Serial.println(lightShow1);
+}
+
+/* Called from loop(): writes the settings to flash once no command has
+   arrived for SAVE_DELAY_MS. */
+void bleSaveIfIdle() {
+  if (savePending && millis() - lastCommandMs >= SAVE_DELAY_MS) {
+    savePending = false;
+    saveStoredData(slotA, slotB);
+  }
 }

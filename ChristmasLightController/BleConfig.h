@@ -5,7 +5,7 @@
    BLE Device Identity
    =============================== */
 
-constexpr char BLE_ADVERTISING_NAME[] = "XMASLIGHTS_5";
+constexpr char BLE_ADVERTISING_NAME[] = "XMASLIGHTS_3";
 constexpr char UNIQUE_DEVICE_ID[] = "12345678-1234-1234-1234-1234567890bc";
 
 

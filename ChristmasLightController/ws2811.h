@@ -21,7 +21,9 @@ extern uint8_t lightShow1;
 extern CRGB rgbColor0;
 extern CRGB rgbColor1;
 // --------------------
-#define BRIGHTNESS 150
+#define BRIGHTNESS 150      // 0-255 overall brightness
+#define LED_VOLTS 5
+#define MAX_MILLIAMPS 3000  // total for BOTH strings: set to what your 5 V supply can deliver
 
 void fadeInOutRGB(uint8_t channel, unsigned long now);
 void rgb(uint8_t channel, uint8_t r, uint8_t g, uint8_t b);

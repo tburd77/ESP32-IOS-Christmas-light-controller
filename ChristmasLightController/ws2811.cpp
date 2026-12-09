@@ -45,11 +45,9 @@ CRGB randomColor() {
 void rgb(uint8_t channel, uint8_t r, uint8_t g, uint8_t b) {
  
   switch (channel) {
-    case 0:fill_solid(leds1, NUM_LEDS_1, CRGB::Black);
-            fill_solid(leds1, NUM_LEDS_1, CRGB(g, r, b));
+    case 0:fill_solid(leds1, NUM_LEDS_1, CRGB(g, r, b));
         break;
-    case 1:fill_solid(leds2, NUM_LEDS_2, CRGB::Black);
-            fill_solid(leds2, NUM_LEDS_2, CRGB(g, r, b));
+    case 1:fill_solid(leds2, NUM_LEDS_2, CRGB(g, r, b));
         break;
     default:
         break;
@@ -97,7 +95,6 @@ void larsonScanner(uint8_t channel, uint8_t r, uint8_t g, uint8_t b) {
     case 0:static uint8_t pos = 0;
     static uint8_t dir = 1;
     fadeToBlackBy(leds1, NUM_LEDS_1, 40);
-    leds1[pos] = CRGB::Black;
     leds1[pos] = CRGB(g, r, b);
     //FastLED.show();
     pos += dir;

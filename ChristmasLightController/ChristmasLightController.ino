@@ -19,6 +19,8 @@ bleInit();
 
   FastLED.addLeds<WS2811, LED_PIN_1, GRB>(leds1, NUM_LEDS_1);
   FastLED.addLeds<WS2811, LED_PIN_2, GRB>(leds2, NUM_LEDS_2);
+  FastLED.setBrightness(BRIGHTNESS);
+  FastLED.setMaxPowerInVoltsAndMilliamps(LED_VOLTS, MAX_MILLIAMPS);
  
 }
 
@@ -107,6 +109,7 @@ switch (lightShow1) {
   }
  
     FastLED.show();
+    bleSaveIfIdle();
     delay(20);
 
  
